@@ -49,7 +49,7 @@ gem "kaminari"
 gem "redis", "~> 5.0"
 
 # OpenAI API クライアント
-gem "ruby-openai", "~> 7.0"
+gem "ruby-openai", "~> 8.3"
 
 
 end
