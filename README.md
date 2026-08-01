@@ -24,32 +24,37 @@ Ruby on Rails 製のブログ CMS に、セルフホストの [Dify](https://dif
 ## アーキテクチャ
 
 ```
-┌──────────────────────────────────────────────────────┐
-│                     Docker 環境                        │
-│                                                        │
-│  ┌─────────────┐   ┌─────────────┐   ┌─────────────┐ │
-│  │  Rails App   │   │ PostgreSQL  │   │    Dify     │ │
-│  │ (CMS + 公開) │──▶│  (Rails用)  │   │ (LLM / RAG) │ │
-│  └──────┬──────┘   └─────────────┘   └──────▲──────┘ │
-│         │                REST API             │        │
-│         └────────────────────────────────────┘        │
-└──────────────────────────────────────────────────────┘
+```mermaid
+graph LR
+    subgraph Docker["Docker 環境"]
+        Rails["Rails App<br/>(CMS + 公開サイト)"]
+        DB[("PostgreSQL<br/>(Rails用)")]
+        Dify["Dify<br/>(LLM / RAG)"]
+    end
+
+    Rails -->|SQL| DB
+    Rails <-->|REST API| Dify
 ```
 
 下書き生成のリクエストフロー:
 
-```
-編集者がフォームに入力（キーワード・文体・ナレッジ選択）
-  ↓
-Cms::ArticlesController#generate_draft
-  ↓
-DifyService（Faraday 経由で Dify API を呼び出し）
-  ↓
-Dify API（POST /v1/chat-messages）
-  ├─ RAG: ナレッジベースから関連チャンクを取得
-  └─ LLM: 文体・コンテキストを踏まえて下書きを生成
-  ↓
-生成結果を JSON で返却 → TOAST UI Editor に挿入
+```mermaid
+sequenceDiagram
+    actor Editor as 編集者
+    participant Form as _form.html.erb
+    participant Controller as Cms::ArticlesController
+    participant Service as DifyService
+    participant DifyAPI as Dify API
+
+    Editor->>Form: キーワード・文体・ナレッジ選択を入力
+    Form->>Controller: fetch API で POST (generate_draft)
+    Controller->>Service: generate_draft(...)
+    Service->>DifyAPI: POST /v1/chat-messages
+    DifyAPI->>DifyAPI: RAG検索 + LLM生成
+    DifyAPI-->>Service: 生成結果
+    Service-->>Controller: 下書きテキスト
+    Controller-->>Form: JSON レスポンス
+    Form-->>Editor: TOAST UI Editor に挿入
 ```
 
 Dify 自体はこのリポジトリに含めず、別途セルフホストして Docker ネットワーク経由で連携する構成です。
