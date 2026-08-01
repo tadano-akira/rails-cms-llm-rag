@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <title><%= content_for(:title) || "Akira's Tech Memo CMS" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              accent:      "#00a887",
+              "accent-dim":"#008c70",
+              border:      "#e2e8f0",
+              muted:       "#94a3b8",
+            },
+            fontFamily: {
+              mono: ["JetBrains Mono", "monospace"],
+              sans: ["Noto Sans JP", "sans-serif"],
+            },
+          }
+        }
+      }
+    </script>
+
+    <%# TOAST UI Editor %>
+    <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css">
+    <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+
+    <style>
+    /* TOAST UI Viewer をライトテーマに上書き */
+    .toastui-editor-contents {
+      color: #1e293b !important;
+      font-family: "Noto Sans JP", sans-serif !important;
+    }
+    .toastui-editor-contents h1,
+    .toastui-editor-contents h2,
+    .toastui-editor-contents h3 {
+     color: #0f172a !important;
+      border-bottom-color: #e2e8f0 !important;
+    }
+    .toastui-editor-contents p  { color: #334155 !important; }
+    .toastui-editor-contents li { color: #334155 !important; }
+    .toastui-editor-contents code {
+      background: #f1f5f9 !important;
+      color: #0f766e !important;
+      border-color: #e2e8f0 !important;
+    }
+    .toastui-editor-contents pre {
+      background: #f8fafc !important;
+      border-left-color: #00a887 !important;
+    }
+    .toastui-editor-contents pre code { color: #334155 !important; }
+    .toastui-editor-contents blockquote {
+      border-left-color: #00a887 !important;
+      color: #64748b !important;
+    }
+    .toastui-editor-contents th {
+      background: #f1f5f9 !important;
+      color: #0f766e !important;
+      border-color: #e2e8f0 !important;
+    }
+    .toastui-editor-contents td {
+      color: #334155 !important;
+      border-color: #e2e8f0 !important;
+    }
+    </style>
+
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-slate-50 text-slate-800 font-sans">
+
+    <%# CMS ヘッダー %>
+    <header class="bg-white border-b border-border sticky top-0 z-50 shadow-sm">
+      <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-6">
+          <a href="/" class="font-mono font-bold text-accent text-base tracking-tight hover:opacity-80 transition">
+            &gt; Akira's Tech Memo
+          </a>
+          <span class="text-border text-lg">|</span>
+          <span class="font-mono text-xs text-muted tracking-widest">CMS</span>
+        </div>
+        <nav class="flex items-center gap-5 text-sm">
+          <a href="/cms/articles" class="text-slate-500 hover:text-accent transition font-mono text-xs">記事一覧</a>
+          <a href="/admin" class="text-slate-500 hover:text-accent transition font-mono text-xs">管理</a>
+          <a href="/" class="text-slate-500 hover:text-accent transition font-mono text-xs" target="_blank">公開サイト↗</a>
+          <%= link_to "ログアウト", destroy_user_session_path,
+              data: { turbo_method: :delete },
+              class: "px-3 py-1.5 border border-border text-slate-500 font-mono text-xs rounded hover:border-accent hover:text-accent transition" %>
+        </nav>
+      </div>
+    </header>
+
+    <%# フラッシュメッセージ %>
+    <% if notice %>
+      <div class="bg-green-50 border-b border-green-200 text-green-700 text-sm px-6 py-2.5 text-center font-mono text-xs">
+        <%= notice %>
+      </div>
+    <% end %>
+    <% if alert %>
+      <div class="bg-red-50 border-b border-red-200 text-red-600 text-sm px-6 py-2.5 text-center font-mono text-xs">
+        <%= alert %>
+      </div>
+    <% end %>
+
+    <main class="max-w-5xl mx-auto px-6 py-10">
+      <%= yield %>
+    </main>
+
+    <footer class="border-t border-border mt-16 py-6">
+      <div class="max-w-5xl mx-auto px-6 text-center font-mono text-xs text-muted">
+        Akira's Tech Memo CMS
+      </div>
+    </footer>
+
+  </body>
+</html>

@@ -1,0 +1,165 @@
+<%= form_with model: [:cms, article] do |f| %>
+  <% if article.errors.any? %>
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+      <% article.errors.full_messages.each do |msg| %>
+        <p class="font-mono text-xs text-red-600">// <%= msg %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# タイトル %>
+  <div class="mb-5">
+    <label class="font-mono text-xs text-accent block mb-2 tracking-widest">TITLE</label>
+    <%= f.text_field :title,
+        class: "w-full bg-white border border-border rounded px-3 py-2.5 text-sm text-slate-800
+                font-sans focus:outline-none focus:border-accent transition shadow-sm",
+        placeholder: "記事タイトルを入力" %>
+  </div>
+
+  <%# ステータス・公開日時 %>
+  <div class="mb-5 flex gap-4">
+    <div class="w-40">
+      <label class="font-mono text-xs text-accent block mb-2 tracking-widest">STATUS</label>
+      <%= f.select :status,
+          Article.statuses.keys.map { |s| [s, s] },
+          {},
+          class: "w-full bg-white border border-border rounded px-3 py-2.5 text-sm text-slate-700
+                  font-mono focus:outline-none focus:border-accent transition shadow-sm" %>
+    </div>
+    <div class="flex-1">
+      <label class="font-mono text-xs text-accent block mb-2 tracking-widest">PUBLISH DATE</label>
+      <%= f.datetime_local_field :published_at,
+          class: "w-full bg-white border border-border rounded px-3 py-2.5 text-sm text-slate-700
+                  font-mono focus:outline-none focus:border-accent transition shadow-sm" %>
+    </div>
+  </div>
+
+  <%# AI下書き生成パネル %>
+  <div class="mb-5 border border-accent/30 bg-green-50/50 rounded-lg p-5">
+    <div class="font-mono text-xs text-accent mb-4 tracking-widest">// AI DRAFT GENERATOR</div>
+
+    <div class="mb-3">
+      <label class="font-mono text-xs text-accent block mb-2 tracking-widest">KEYWORDS / THEME</label>
+      <input type="text" id="draft-keywords"
+             class="w-full bg-white border border-border rounded px-3 py-2.5 text-sm text-slate-800
+                    font-mono focus:outline-none focus:border-accent transition shadow-sm"
+             placeholder="例: Railsでブログを作る方法">
+    </div>
+
+    <div class="mb-3">
+      <label class="font-mono text-xs text-accent block mb-2 tracking-widest">STYLE</label>
+      <select id="draft-style"
+              class="w-full bg-white border border-border rounded px-3 py-2.5 text-sm text-slate-700
+                     font-mono focus:outline-none focus:border-accent transition shadow-sm">
+        <option value="くだけた口調">くだけた口調</option>
+        <option value="ビジネス向け">ビジネス向け</option>
+        <option value="テック解説">テック解説</option>
+      </select>
+    </div>
+
+    <%# 参照資料選択 %>
+    <% if defined?(@knowledge_documents) && @knowledge_documents.any? %>
+      <div class="mb-4">
+        <label class="font-mono text-xs text-accent block mb-2 tracking-widest">KNOWLEDGE（複数選択可）</label>
+        <div class="bg-white border border-border rounded p-3 max-h-36 overflow-y-auto space-y-2 shadow-sm">
+          <% @knowledge_documents.each do |doc| %>
+            <label class="flex items-start gap-2 cursor-pointer group">
+              <input type="checkbox"
+                     class="knowledge-checkbox mt-0.5 accent-[#00a887]"
+                     value="<%= doc.dify_dataset_id %>"
+                     data-name="<%= doc.name %>">
+              <span class="text-sm text-slate-700 group-hover:text-accent transition">
+                <%= doc.name %>
+                <% if doc.description.present? %>
+                  <span class="text-muted text-xs block"><%= doc.description %></span>
+                <% end %>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="flex items-center gap-3">
+      <button type="button" id="generate-draft-btn"
+              class="px-4 py-2 bg-accent text-white font-mono text-sm font-bold rounded
+                     hover:bg-accent-dim transition disabled:opacity-50 disabled:cursor-not-allowed">
+        下書きを生成する
+      </button>
+      <span id="draft-loading" class="font-mono text-xs text-muted hidden">
+        // generating...
+      </span>
+    </div>
+  </div>
+
+  <%# 本文エディタ %>
+  <div class="mb-6" data-controller="editor">
+    <label class="font-mono text-xs text-accent block mb-2 tracking-widest">BODY</label>
+    <div id="editor-container" class="rounded overflow-hidden border border-border shadow-sm"></div>
+    <%= f.text_area :body, data: { editor_target: "textarea" } %>
+  </div>
+
+  <%# 保存ボタン %>
+  <div class="flex items-center justify-between pt-4 border-t border-border">
+    <%= link_to "← キャンセル", cms_articles_path,
+        class: "font-mono text-sm text-muted hover:text-accent transition" %>
+    <%= f.submit "保存する",
+        class: "px-6 py-2.5 bg-accent text-white font-mono text-sm font-bold rounded
+                hover:bg-accent-dim transition cursor-pointer shadow-sm" %>
+  </div>
+<% end %>
+
+<script>
+document.addEventListener("turbo:load", function() {
+  const btn     = document.getElementById("generate-draft-btn");
+  const loading = document.getElementById("draft-loading");
+
+  if (!btn) return;
+
+  btn.addEventListener("click", async function() {
+    const keywords = document.getElementById("draft-keywords").value;
+    const style    = document.getElementById("draft-style").value;
+
+    const checkedBoxes = document.querySelectorAll(".knowledge-checkbox:checked");
+    const datasetIds   = Array.from(checkedBoxes).map(cb => cb.value);
+
+    if (!keywords) {
+      alert("キーワード・テーマを入力してください");
+      return;
+    }
+
+    btn.disabled = true;
+    loading.classList.remove("hidden");
+
+    try {
+      const response = await fetch("/cms/articles/generate_draft", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ keywords, style, dataset_ids: datasetIds })
+      });
+
+      const data = await response.json();
+
+      if (data.draft) {
+        const editorEl = document.querySelector('[data-controller="editor"]');
+        const editorInstance = window.Stimulus.getControllerForElementAndIdentifier(
+          editorEl, "editor"
+        );
+        if (editorInstance && editorInstance.editor) {
+          editorInstance.editor.setMarkdown(data.draft);
+        }
+      } else {
+        alert("生成に失敗しました: " + (data.error || "不明なエラー"));
+      }
+    } catch(e) {
+      alert("エラーが発生しました: " + e.message);
+    } finally {
+      btn.disabled = false;
+      loading.classList.add("hidden");
+    }
+  });
+});
+</script>

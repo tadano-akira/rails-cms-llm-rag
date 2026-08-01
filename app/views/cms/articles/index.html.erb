@@ -1,0 +1,60 @@
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <div class="font-mono text-accent text-xs mb-1 tracking-widest">// CMS</div>
+    <h1 class="text-2xl font-mono font-bold text-white">記事管理</h1>
+  </div>
+  <%= link_to "+ 新規作成", new_cms_article_path,
+      class: "px-4 py-2 bg-accent text-base font-mono text-sm font-bold rounded hover:bg-accent-dim transition" %>
+</div>
+
+<% if @articles.empty? %>
+  <div class="text-center py-20 text-muted">
+    <div class="font-mono text-4xl mb-4 text-border">{ }</div>
+    <p class="font-mono text-sm">記事がありません。</p>
+  </div>
+<% else %>
+  <div class="bg-surface border border-border rounded-lg overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-border">
+          <th class="text-left px-5 py-3 font-mono text-xs text-accent tracking-wider">TITLE</th>
+          <th class="text-left px-5 py-3 font-mono text-xs text-accent tracking-wider w-28">STATUS</th>
+          <th class="text-left px-5 py-3 font-mono text-xs text-accent tracking-wider w-32">DATE</th>
+          <th class="px-5 py-3 w-36"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @articles.each do |article| %>
+          <tr class="border-b border-border last:border-0 hover:bg-border/20 transition">
+            <td class="px-5 py-3.5 text-body font-medium">
+              <%= link_to article.title, cms_article_path(article),
+                  class: "hover:text-accent transition" %>
+            </td>
+            <td class="px-5 py-3.5">
+              <span class="px-2 py-0.5 font-mono text-xs rounded border
+                <%= case article.status
+                    when 'published' then 'bg-accent/10 text-accent border-accent/20'
+                    when 'draft'     then 'bg-yellow-900/20 text-yellow-400 border-yellow-700/30'
+                    else              'bg-border/50 text-muted border-border'
+                    end %>">
+                <%= article.status %>
+              </span>
+            </td>
+            <td class="px-5 py-3.5 font-mono text-xs text-muted">
+              <%= article.created_at.strftime("%Y-%m-%d") %>
+            </td>
+            <td class="px-5 py-3.5">
+              <div class="flex items-center justify-end gap-3 font-mono text-xs">
+                <%= link_to "edit", edit_cms_article_path(article),
+                    class: "text-muted hover:text-accent transition" %>
+                <%= link_to "del", cms_article_path(article),
+                    data: { turbo_method: :delete, turbo_confirm: "削除しますか？" },
+                    class: "text-muted hover:text-red-400 transition" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

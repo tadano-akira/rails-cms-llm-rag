@@ -1,0 +1,35 @@
+<div class="min-h-[70vh] flex items-center justify-center">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-8">
+      <div class="font-mono text-accent text-2xl font-bold mb-1">&gt; Akira's Tech Memo</div>
+      <p class="font-mono text-xs text-muted">// editor login</p>
+    </div>
+
+    <div class="bg-surface border border-border rounded-lg p-8">
+      <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+        <div class="mb-5">
+          <label class="font-mono text-xs text-accent block mb-2">EMAIL</label>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email",
+              class: "w-full bg-base border border-border rounded px-3 py-2.5 text-sm text-body
+                      font-mono focus:outline-none focus:border-accent transition" %>
+        </div>
+
+        <div class="mb-6">
+          <label class="font-mono text-xs text-accent block mb-2">PASSWORD</label>
+          <%= f.password_field :password, autocomplete: "current-password",
+              class: "w-full bg-base border border-border rounded px-3 py-2.5 text-sm text-body
+                      font-mono focus:outline-none focus:border-accent transition" %>
+        </div>
+
+        <div class="mb-6 flex items-center gap-2">
+          <%= f.check_box :remember_me, class: "accent-[#00d4aa]" %>
+          <label class="font-mono text-xs text-muted">ログイン状態を保持する</label>
+        </div>
+
+        <%= f.submit "ログイン",
+            class: "w-full py-2.5 bg-accent text-base font-mono text-sm font-bold rounded
+                    hover:bg-accent-dim transition cursor-pointer" %>
+      <% end %>
+    </div>
+  </div>
+</div>

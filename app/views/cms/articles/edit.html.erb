@@ -1,0 +1,13 @@
+<div class="mb-8">
+  <div class="font-mono text-accent text-xs mb-1 tracking-widest">// CMS</div>
+  <h1 class="text-2xl font-mono font-bold text-slate-800">記事編集</h1>
+</div>
+
+<div class="bg-white border border-border rounded-lg p-6 shadow-sm">
+  <%= render "form", article: @article %>
+</div>
+
+<div class="mt-6">
+  <%= link_to "← 一覧に戻る", cms_articles_path,
+      class: "font-mono text-sm text-muted hover:text-accent transition" %>
+</div>

@@ -1,0 +1,81 @@
+<%# パンくずリスト %>
+<nav class="font-mono text-xs text-muted mb-8 flex items-center gap-2">
+  <%= link_to "~/", public_articles_path, class: "text-accent hover:underline" %>
+  <span>/</span>
+  <span class="text-body truncate"><%= @article.title %></span>
+</nav>
+
+<%# 記事ヘッダー %>
+<header class="mb-10 pb-8 border-b border-border">
+  <%# メタ情報 %>
+  <div class="font-mono text-xs text-muted mb-4 flex items-center gap-4">
+    <span>
+      <span class="text-accent">$</span>
+      date: <%= @article.published_at&.strftime("%Y-%m-%d") || @article.created_at.strftime("%Y-%m-%d") %>
+    </span>
+    <% if @article.user %>
+      <span>
+        <span class="text-accent">$</span>
+        author: <%= @article.user.name %>
+      </span>
+    <% end %>
+  </div>
+
+  <%# タイトル %>
+  <h1 class="text-3xl font-mono font-bold text-white leading-tight mb-6">
+    <%= @article.title %>
+  </h1>
+
+  <%# タグ・カテゴリ %>
+  <% if @article.tags.any? || @article.categories.any? %>
+    <div class="flex flex-wrap gap-2">
+      <% @article.categories.each do |cat| %>
+        <span class="px-3 py-1 bg-accent/10 text-accent border border-accent/20 font-mono text-xs rounded">
+          <%= cat.name %>
+        </span>
+      <% end %>
+      <% @article.tags.each do |tag| %>
+        <span class="px-3 py-1 bg-border/50 text-muted border border-border font-mono text-xs rounded">
+          #<%= tag.name %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</header>
+
+<%# 記事本文（TOAST UI Viewer） %>
+<div class="prose-tech" id="article-viewer"></div>
+
+<script>
+document.addEventListener("turbo:load", function() {
+  const el = document.getElementById("article-viewer");
+  if (!el || typeof toastui === "undefined") return;
+  toastui.Editor.factory({
+    el: el,
+    viewer: true,
+    initialValue: <%= raw @article.body.to_json %>,
+    customHTMLRenderer: {
+      htmlBlock: {
+        iframe(node) {
+          return [
+            { type: 'openTag', tagName: 'iframe', outerNewLine: true, attributes: node.attrs },
+            { type: 'closeTag', tagName: 'iframe', outerNewLine: true }
+          ];
+        }
+      }
+    }
+  });
+});
+</script>
+
+<%# 記事フッター %>
+<footer class="mt-16 pt-8 border-t border-border">
+  <div class="flex items-center justify-between">
+    <%= link_to "← 記事一覧に戻る", public_articles_path,
+        class: "font-mono text-sm text-muted hover:text-accent transition flex items-center gap-2" %>
+
+    <div class="font-mono text-xs text-border">
+      // end of post
+    </div>
+  </div>
+</footer>

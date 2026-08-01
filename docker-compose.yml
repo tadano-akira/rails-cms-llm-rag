@@ -1,0 +1,74 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails server -b '0.0.0.0'"
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      RAILS_ENV: development
+      DIFY_API_URL: http://docker-nginx-1/v1
+      DIFY_API_KEY: ${DIFY_API_KEY}
+      DIFY_DATASET_API_KEY: ${DIFY_DATASET_API_KEY}
+      REDIS_URL: redis://rails-redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - rails_net
+      - dify_net
+
+  redis:
+    image: redis:7-alpine
+    hostname: rails-redis 
+    ports:
+      - "6380:6379"  # 6379 → 6380 に変更（ホスト側だけ変える）
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rails_net
+
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rails_net
+
+volumes:
+  postgres_data:
+  bundle_cache:
+  redis_data:
+
+networks:
+  rails_net:
+    driver: bridge
+  dify_net:
+    external: true
+    name: docker_default 

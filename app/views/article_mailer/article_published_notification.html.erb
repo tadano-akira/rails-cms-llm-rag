@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <style>
+      body { font-family: sans-serif; color: #333; line-height: 1.6; }
+      .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+      .title { font-size: 20px; font-weight: bold; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+      .summary-box { background: #f5f5f5; border-left: 4px solid #4a90e2; padding: 12px 16px; margin: 16px 0; }
+      .footer { font-size: 12px; color: #999; margin-top: 32px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <p>記事が公開されました。</p>
+
+      <div class="title"><%= @article.title %></div>
+
+      <p>
+        公開日時: <%= @article.published_at&.strftime("%Y年%m月%d日 %H:%M") %>
+      </p>
+
+      <h3>AI 要約</h3>
+      <div class="summary-box">
+        <%= @summary %>
+      </div>
+
+      <p>
+        <%= link_to "記事を読む", public_article_url(@article) %>
+      </p>
+
+      <div class="footer">
+        このメールは Rails CMS から自動送信されています。
+      </div>
+    </div>
+  </body>
+</html>

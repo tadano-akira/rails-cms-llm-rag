@@ -1,0 +1,17 @@
+# Rails CMS 開発ガイドライン
+
+## コーディング規約
+- Rubyのコーディング規約はRuboCopに準拠する
+- コントローラーはRESTfulな設計にする
+- モデルにはバリデーションを必ず追加する
+
+## デプロイ手順
+1. git push origin main
+2. docker compose build
+3. docker compose up -d
+4. rails db:migrate
+
+## セキュリティポリシー
+- パスワードは8文字以上必須
+- APIキーは環境変数で管理する
+- ログに個人情報を出力しない

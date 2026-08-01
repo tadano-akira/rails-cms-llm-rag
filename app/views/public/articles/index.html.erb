@@ -1,0 +1,113 @@
+<%# ヒーローとエリア %>
+<div class="mb-12">
+  <div class="font-mono text-accent text-sm mb-2 tracking-widest">// LATEST POSTS</div>
+  <h1 class="text-3xl font-mono font-bold text-white mb-4">記事一覧</h1>
+
+  <%# 検索フォーム %>
+  <form action="/public/articles" method="get" class="flex gap-2 max-w-lg">
+    <div class="flex-1 relative">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-accent text-sm">$</span>
+      <input type="text" name="q" value="<%= params[:q] %>"
+             placeholder="キーワードで検索..."
+             class="w-full bg-surface border border-border rounded px-3 py-2 pl-8 text-sm text-body
+                    placeholder-muted focus:outline-none focus:border-accent transition font-mono">
+    </div>
+    <button type="submit"
+            class="px-4 py-2 bg-accent text-base font-mono text-sm font-bold rounded
+                   hover:bg-accent-dim transition">
+      検索
+    </button>
+    <% if params[:q].present? %>
+      <a href="/public/articles"
+         class="px-4 py-2 border border-border text-muted font-mono text-sm rounded hover:border-accent transition">
+        クリア
+      </a>
+    <% end %>
+  </form>
+
+  <% if params[:q].present? %>
+    <p class="mt-3 text-sm text-muted font-mono">
+      "<span class="text-accent"><%= params[:q] %></span>" の検索結果:
+      <span class="text-body"><%= @articles.total_count rescue @articles.count %> 件</span>
+    </p>
+  <% end %>
+</div>
+
+<%# 記事カード一覧 %>
+<% if @articles.empty? %>
+  <div class="text-center py-20 text-muted">
+    <div class="font-mono text-4xl mb-4 text-border">{ }</div>
+    <p class="font-mono">記事が見つかりませんでした。</p>
+  </div>
+<% else %>
+  <div class="space-y-4">
+    <% @articles.each do |article| %>
+      <article class="group bg-surface border border-border rounded-lg p-6
+                      hover:border-accent/50 transition-all duration-200
+                      hover:shadow-lg hover:shadow-accent/5">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1 min-w-0">
+            <%# 公開日 %>
+            <div class="font-mono text-xs text-muted mb-2">
+              <span class="text-accent">></span>
+              <%= article.published_at&.strftime("%Y-%m-%d") || article.created_at.strftime("%Y-%m-%d") %>
+            </div>
+
+            <%# タイトル %>
+            <h2 class="text-lg font-bold text-white mb-2 group-hover:text-accent transition leading-snug">
+              <%= link_to article.title, public_article_path(article), class: "hover:underline" %>
+            </h2>
+
+            <%# 本文プレビュー %>
+            <p class="text-sm text-muted line-clamp-2 leading-relaxed">
+              <%= truncate(article.body.gsub(/[#*`>\-\[\]()!]/, '').strip, length: 120) %>
+            </p>
+          </div>
+
+          <%# 矢印アイコン %>
+          <div class="text-border group-hover:text-accent transition font-mono text-xl shrink-0 mt-1">
+            →
+          </div>
+        </div>
+
+        <%# タグ・カテゴリ %>
+        <% if article.tags.any? || article.categories.any? %>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <% article.categories.each do |cat| %>
+              <span class="px-2 py-0.5 bg-accent/10 text-accent border border-accent/20
+                           font-mono text-xs rounded">
+                <%= cat.name %>
+              </span>
+            <% end %>
+            <% article.tags.each do |tag| %>
+              <span class="px-2 py-0.5 bg-border/50 text-muted border border-border
+                           font-mono text-xs rounded">
+                #<%= tag.name %>
+              </span>
+            <% end %>
+          </div>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+
+  <%# ページネーション %>
+  <% if @articles.respond_to?(:total_pages) && @articles.total_pages > 1 %>
+    <div class="mt-10 flex justify-center items-center gap-2 font-mono text-sm">
+      <% if @articles.prev_page %>
+        <%= link_to "← prev", public_articles_path(page: @articles.prev_page, q: params[:q]),
+            class: "px-4 py-2 border border-border text-muted rounded hover:border-accent hover:text-accent transition" %>
+      <% end %>
+
+      <span class="px-4 py-2 text-muted">
+        <span class="text-accent"><%= @articles.current_page %></span>
+        / <%= @articles.total_pages %>
+      </span>
+
+      <% if @articles.next_page %>
+        <%= link_to "next →", public_articles_path(page: @articles.next_page, q: params[:q]),
+            class: "px-4 py-2 border border-border text-muted rounded hover:border-accent hover:text-accent transition" %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

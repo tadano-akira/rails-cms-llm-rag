@@ -1,0 +1,19 @@
+<div class="panel">
+  <h3>ファイルアップロード - <%= @knowledge_document.name %></h3>
+  <p>Dataset ID: <code><%= @knowledge_document.dify_dataset_id %></code></p>
+
+  <%= form_tag upload_file_admin_knowledge_document_path(@knowledge_document),
+               multipart: true, method: :post do %>
+    <div class="panel_contents" style="padding: 16px;">
+      <div>
+        <label>アップロードするファイル（TXT / Markdown / PDF）</label><br>
+        <%= file_field_tag :file, accept: ".txt,.md,.pdf" %>
+      </div>
+      <div style="margin-top: 16px;">
+        <%= submit_tag "アップロード", class: "button" %>
+        <%= link_to "キャンセル", admin_knowledge_document_path(@knowledge_document),
+                    class: "button" %>
+      </div>
+    </div>
+  <% end %>
+</div>

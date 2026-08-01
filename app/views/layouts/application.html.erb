@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <title><%= content_for(:title) || "Akira's Tech Memo" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+
+    <%# Google Fonts %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <%# Tailwind CSS CDN %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              base:    "#0f1117",
+              surface: "#1a1d27",
+              border:  "#2a2d3a",
+              accent:  "#00d4aa",
+              "accent-dim": "#00a887",
+              muted:   "#6b7280",
+              body:    "#c9d1d9",
+            },
+            fontFamily: {
+              mono: ["JetBrains Mono", "monospace"],
+              sans: ["Noto Sans JP", "sans-serif"],
+            },
+          }
+        }
+      }
+    </script>
+
+    <%# TOAST UI Editor %>
+    <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css">
+    <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+
+    <%# カスタム CSS（記事本文のMarkdownスタイル） %>
+    <style>
+      body {
+        background-color: #0f1117;
+        color: #c9d1d9;
+        font-family: "Noto Sans JP", sans-serif;
+      }
+
+      /* 記事本文 Markdown スタイル */
+      .prose-tech h1, .prose-tech h2, .prose-tech h3 {
+        color: #e6edf3;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 700;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid #2a2d3a;
+      }
+      .prose-tech h1 { font-size: 1.75rem; }
+      .prose-tech h2 { font-size: 1.4rem; }
+      .prose-tech h3 { font-size: 1.15rem; border-bottom: none; }
+
+      .prose-tech p {
+        line-height: 1.85;
+        margin-bottom: 1.25rem;
+        color: #c9d1d9;
+      }
+
+      .prose-tech a {
+        color: #00d4aa;
+        text-decoration: underline;
+        text-decoration-color: #00d4aa44;
+      }
+      .prose-tech a:hover { text-decoration-color: #00d4aa; }
+
+      .prose-tech code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.875rem;
+        background: #1a1d27;
+        color: #00d4aa;
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+        border: 1px solid #2a2d3a;
+      }
+
+      .prose-tech pre {
+        background: #161b22;
+        border: 1px solid #2a2d3a;
+        border-left: 3px solid #00d4aa;
+        border-radius: 6px;
+        padding: 1.25rem;
+        overflow-x: auto;
+        margin: 1.5rem 0;
+      }
+      .prose-tech pre code {
+        background: none;
+        border: none;
+        color: #c9d1d9;
+        padding: 0;
+        font-size: 0.875rem;
+      }
+
+      .prose-tech blockquote {
+        border-left: 3px solid #00d4aa;
+        padding-left: 1rem;
+        color: #8b949e;
+        font-style: italic;
+        margin: 1.5rem 0;
+      }
+
+      .prose-tech ul, .prose-tech ol {
+        padding-left: 1.5rem;
+        margin-bottom: 1.25rem;
+        color: #c9d1d9;
+      }
+      .prose-tech li { margin-bottom: 0.4rem; line-height: 1.75; }
+
+      .prose-tech table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.5rem 0;
+        font-size: 0.9rem;
+      }
+      .prose-tech th {
+        background: #1a1d27;
+        color: #00d4aa;
+        font-family: "JetBrains Mono", monospace;
+        padding: 0.6rem 1rem;
+        border: 1px solid #2a2d3a;
+        text-align: left;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+      }
+      .prose-tech td {
+        padding: 0.6rem 1rem;
+        border: 1px solid #2a2d3a;
+        color: #c9d1d9;
+      }
+      .prose-tech tr:hover td { background: #1a1d2744; }
+
+      /* TOAST UI Viewer のダーク対応 */
+      .toastui-editor-contents {
+        color: #c9d1d9 !important;
+        font-family: "Noto Sans JP", sans-serif !important;
+      }
+      .toastui-editor-ww-container {
+        background: transparent !important;
+      }
+    </style>
+
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-base text-body font-sans">
+
+    <%# ヘッダー（公開サイト・CMS共通） %>
+    <header class="border-b border-border bg-surface sticky top-0 z-50">
+      <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+        <a href="/" class="font-mono font-bold text-accent text-lg tracking-tight hover:opacity-80 transition">
+          Akira's Tech Memo
+        </a>
+        <nav class="flex items-center gap-6 text-sm">
+          <a href="/" class="text-muted hover:text-body transition">記事一覧</a>
+          <% if user_signed_in? %>
+            <a href="/cms/articles" class="text-muted hover:text-body transition">CMS</a>
+            <a href="/admin" class="text-muted hover:text-body transition">管理</a>
+            <%= link_to "ログアウト", destroy_user_session_path,
+                data: { turbo_method: :delete },
+                class: "text-muted hover:text-body transition" %>
+          <% else %>
+            <a href="/users/sign_in"
+               class="px-4 py-1.5 bg-accent text-base font-mono text-sm font-bold rounded hover:bg-accent-dim transition">
+              ログイン
+            </a>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <%# フラッシュメッセージ %>
+    <% if notice %>
+      <div class="bg-accent/10 border-b border-accent/30 text-accent text-sm px-6 py-2.5 text-center">
+        <%= notice %>
+      </div>
+    <% end %>
+    <% if alert %>
+      <div class="bg-red-900/20 border-b border-red-700/30 text-red-400 text-sm px-6 py-2.5 text-center">
+        <%= alert %>
+      </div>
+    <% end %>
+
+    <%# メインコンテンツ %>
+    <main class="max-w-5xl mx-auto px-6 py-10">
+      <%= yield %>
+    </main>
+
+    <%# フッター %>
+    <footer class="border-t border-border mt-20 py-8">
+      <div class="max-w-5xl mx-auto px-6 text-center text-muted text-sm font-mono">
+        <span class="text-accent">$</span> Akira's Tech Memo &mdash; Powered by Rails + Dify
+      </div>
+    </footer>
+
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<nav class="font-mono text-xs text-muted mb-8 flex items-center gap-2">
+  <%= link_to "~/cms", cms_articles_path, class: "text-accent hover:underline" %>
+  <span>/</span>
+  <span class="text-body truncate"><%= @article.title %></span>
+</nav>
+
+<div class="flex items-start justify-between mb-8 gap-4">
+  <div>
+    <div class="font-mono text-xs text-muted mb-2">
+      <span class="text-accent">$</span>
+      status:
+      <span class="<%= @article.published? ? 'text-accent' : 'text-yellow-400' %>">
+        <%= @article.status %>
+      </span>
+      <span class="ml-4">date: <%= @article.created_at.strftime("%Y-%m-%d") %></span>
+    </div>
+    <h1 class="text-2xl font-mono font-bold text-white"><%= @article.title %></h1>
+  </div>
+  <div class="flex gap-2 shrink-0">
+    <%= link_to "編集", edit_cms_article_path(@article),
+        class: "px-4 py-2 bg-accent text-base font-mono text-sm font-bold rounded hover:bg-accent-dim transition" %>
+    <%= link_to "削除", cms_article_path(@article),
+        data: { turbo_method: :delete, turbo_confirm: "削除しますか？" },
+        class: "px-4 py-2 border border-red-700/50 text-red-400 font-mono text-sm rounded hover:bg-red-900/20 transition" %>
+  </div>
+</div>
+
+<div class="bg-surface border border-border rounded-lg p-6">
+  <div class="prose-tech" id="viewer"></div>
+</div>
+
+<script>
+document.addEventListener("turbo:load", function() {
+  const el = document.getElementById("viewer");
+  if (!el || typeof toastui === "undefined") return;
+  toastui.Editor.factory({
+    el: el,
+    viewer: true,
+    initialValue: <%= raw @article.body.to_json %>,
+    customHTMLRenderer: {
+      htmlBlock: {
+        iframe(node) {
+          return [
+            { type: 'openTag', tagName: 'iframe', outerNewLine: true, attributes: node.attrs },
+            { type: 'closeTag', tagName: 'iframe', outerNewLine: true }
+          ];
+        }
+      }
+    }
+  });
+});
+</script>
+
+<div class="mt-6">
+  <%= link_to "← 一覧に戻る", cms_articles_path,
+      class: "font-mono text-sm text-muted hover:text-accent transition" %>
+</div>
