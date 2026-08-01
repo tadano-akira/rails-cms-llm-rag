@@ -112,7 +112,7 @@ docker compose up -d
 docker compose run --rm app rails db:setup
 ```
 
-### アクセス URL
+### アクセス URL（開発時ローカル設定）
 
 | URL | 内容 |
 |---|---|
