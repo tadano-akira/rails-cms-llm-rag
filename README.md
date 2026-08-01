@@ -23,7 +23,6 @@ Ruby on Rails 製のブログ CMS に、セルフホストの [Dify](https://dif
 
 ## アーキテクチャ
 
-```
 ```mermaid
 graph LR
     subgraph Docker["Docker 環境"]
